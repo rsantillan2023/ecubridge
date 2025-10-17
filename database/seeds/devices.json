@@ -1,0 +1,92 @@
+[
+  {
+    "deviceId": "ECUBRIDGE-0001",
+    "serialNumber": "SN0001",
+    "productionDate": "2025-01-15T10:00:00Z",
+    "factorySite": "Factory A - Buenos Aires",
+    "manufacturerEmail": "fabrica@ecubridge.com",
+    "status": "available",
+    "credits": 10,
+    "reservedCredits": 0,
+    "provisionToken": "prov_token_abc123def456ghi789jkl012mno345pqr678stu901vwx234yz",
+    "assignedAt": null,
+    "metadata": {
+      "firmwareVersion": "1.0.0",
+      "hardwareVersion": "HW-001",
+      "lastOperation": null,
+      "totalOperations": 0
+    }
+  },
+  {
+    "deviceId": "ECUBRIDGE-0002",
+    "serialNumber": "SN0002",
+    "productionDate": "2025-01-15T10:30:00Z",
+    "factorySite": "Factory A - Buenos Aires",
+    "manufacturerEmail": "fabrica@ecubridge.com",
+    "status": "en_cliente",
+    "credits": 25,
+    "reservedCredits": 5,
+    "provisionToken": "prov_token_xyz789abc123def456ghi789jkl012mno345pqr678stu901vwx",
+    "assignedAt": "2025-01-20T14:30:00Z",
+    "metadata": {
+      "firmwareVersion": "1.0.0",
+      "hardwareVersion": "HW-001",
+      "lastOperation": "2025-01-20T15:45:00Z",
+      "totalOperations": 3
+    }
+  },
+  {
+    "deviceId": "ECUBRIDGE-0003",
+    "serialNumber": "SN0003",
+    "productionDate": "2025-01-15T11:00:00Z",
+    "factorySite": "Factory A - Buenos Aires",
+    "manufacturerEmail": "fabrica@ecubridge.com",
+    "status": "available",
+    "credits": 10,
+    "reservedCredits": 0,
+    "provisionToken": "prov_token_mno345pqr678stu901vwx234yz567abc890def123ghi456jkl",
+    "assignedAt": null,
+    "metadata": {
+      "firmwareVersion": "1.0.0",
+      "hardwareVersion": "HW-001",
+      "lastOperation": null,
+      "totalOperations": 0
+    }
+  },
+  {
+    "deviceId": "ECUBRIDGE-0004",
+    "serialNumber": "SN0004",
+    "productionDate": "2025-01-15T11:30:00Z",
+    "factorySite": "Factory B - Córdoba",
+    "manufacturerEmail": "fabrica.cordoba@ecubridge.com",
+    "status": "maintenance",
+    "credits": 0,
+    "reservedCredits": 0,
+    "provisionToken": "prov_token_stu901vwx234yz567abc890def123ghi456jkl789mno012pqr",
+    "assignedAt": null,
+    "metadata": {
+      "firmwareVersion": "1.0.0",
+      "hardwareVersion": "HW-001",
+      "lastOperation": "2025-01-18T09:15:00Z",
+      "totalOperations": 1
+    }
+  },
+  {
+    "deviceId": "ECUBRIDGE-0005",
+    "serialNumber": "SN0005",
+    "productionDate": "2025-01-15T12:00:00Z",
+    "factorySite": "Factory B - Córdoba",
+    "manufacturerEmail": "fabrica.cordoba@ecubridge.com",
+    "status": "en_cliente",
+    "credits": 50,
+    "reservedCredits": 0,
+    "provisionToken": "prov_token_vwx234yz567abc890def123ghi456jkl789mno012pqr345stu",
+    "assignedAt": "2025-01-22T08:00:00Z",
+    "metadata": {
+      "firmwareVersion": "1.0.0",
+      "hardwareVersion": "HW-001",
+      "lastOperation": "2025-01-22T10:30:00Z",
+      "totalOperations": 7
+    }
+  }
+]

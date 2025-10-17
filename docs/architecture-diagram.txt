@@ -1,0 +1,173 @@
+ECUBridge - Arquitectura del Sistema
+=====================================
+
+┌─────────────────────────────────────────────────────────────────────────────────┐
+│                                    INTERNET                                     │
+└─────────────────────────────────────────────────────────────────────────────────┘
+                                        │
+                                        │ HTTPS/WSS
+                                        ▼
+┌─────────────────────────────────────────────────────────────────────────────────┐
+│                              ECUBridge Cloud API                               │
+│  ┌─────────────────┐  ┌─────────────────┐  ┌─────────────────┐                │
+│  │   Load Balancer  │  │   API Gateway    │  │   CDN/Static    │                │
+│  │   (Nginx)        │  │   (Express)      │  │   (CloudFlare)  │                │
+│  └─────────────────┘  └─────────────────┘  └─────────────────┘                │
+└─────────────────────────────────────────────────────────────────────────────────┘
+                                        │
+                                        │
+┌─────────────────────────────────────────────────────────────────────────────────┐
+│                              Backend Services                                   │
+│  ┌─────────────────┐  ┌─────────────────┐  ┌─────────────────┐                │
+│  │   Auth Service   │  │  Payment Service │  │ Operation Service│                │
+│  │   (JWT)         │  │ (MercadoPago)    │  │   (WebSocket)   │                │
+│  └─────────────────┘  └─────────────────┘  └─────────────────┘                │
+│  ┌─────────────────┐  ┌─────────────────┐  ┌─────────────────┐                │
+│  │  Device Service │  │  Catalog Service│  │  Admin Service  │                │
+│  │   (Discovery)   │  │   (Firmware)    │  │   (Management) │                │
+│  └─────────────────┘  └─────────────────┘  └─────────────────┘                │
+└─────────────────────────────────────────────────────────────────────────────────┘
+                                        │
+                                        │
+┌─────────────────────────────────────────────────────────────────────────────────┐
+│                              Data Layer                                        │
+│  ┌─────────────────┐  ┌─────────────────┐  ┌─────────────────┐                │
+│  │   MongoDB        │  │   Redis Cache   │  │   File Storage  │                │
+│  │   (Primary DB)   │  │   (Sessions)    │  │   (Firmware)   │                │
+│  └─────────────────┘  └─────────────────┘  └─────────────────┘                │
+└─────────────────────────────────────────────────────────────────────────────────┘
+
+                                        │
+                                        │
+┌─────────────────────────────────────────────────────────────────────────────────┐
+│                              Local Network                                     │
+└─────────────────────────────────────────────────────────────────────────────────┘
+                                        │
+                                        │ Wi-Fi
+                                        ▼
+┌─────────────────────────────────────────────────────────────────────────────────┐
+│                              ECUBridge Device                                  │
+│  ┌─────────────────┐  ┌─────────────────┐  ┌─────────────────┐                │
+│  │   Wi-Fi AP      │  │   Local API     │  │   ECU Interface │                │
+│  │   (Discovery)   │  │   (Handshake)   │  │   (OBD-II)      │                │
+│  └─────────────────┘  └─────────────────┘  └─────────────────┘                │
+│  ┌─────────────────┐  ┌─────────────────┐  ┌─────────────────┐                │
+│  │   Firmware     │  │   Backup        │  │   Flash        │                │
+│  │   Storage       │  │   System        │  │   Engine       │                │
+│  └─────────────────┘  └─────────────────┘  └─────────────────┘                │
+└─────────────────────────────────────────────────────────────────────────────────┘
+                                        │
+                                        │ OBD-II Cable
+                                        ▼
+┌─────────────────────────────────────────────────────────────────────────────────┐
+│                              Vehicle ECU                                       │
+│  ┌─────────────────┐  ┌─────────────────┐  ┌─────────────────┐                │
+│  │   Engine ECU    │  │   Transmission  │  │   Body Control │                │
+│  │   (Gen2/Gen3)   │  │     Module      │  │     Module     │                │
+│  └─────────────────┘  └─────────────────┘  └─────────────────┘                │
+└─────────────────────────────────────────────────────────────────────────────────┘
+
+                                        │
+                                        │
+┌─────────────────────────────────────────────────────────────────────────────────┐
+│                              PWA Frontend                                     │
+│  ┌─────────────────┐  ┌─────────────────┐  ┌─────────────────┐                │
+│  │   Discovery     │  │   Device        │  │   Operation     │                │
+│  │   Component     │  │   Overview      │  │   Progress      │                │
+│  └─────────────────┘  └─────────────────┘  └─────────────────┘                │
+│  ┌─────────────────┐  ┌─────────────────┐  ┌─────────────────┐                │
+│  │   Catalog       │  │   Payment       │  │   History       │                │
+│  │   Component     │  │   Component     │  │   Component     │                │
+│  └─────────────────┘  └─────────────────┘  └─────────────────┘                │
+└─────────────────────────────────────────────────────────────────────────────────┘
+
+                                        │
+                                        │
+┌─────────────────────────────────────────────────────────────────────────────────┐
+│                              Admin Portal                                     │
+│  ┌─────────────────┐  ┌─────────────────┐  ┌─────────────────┐                │
+│  │   Device       │  │   Package      │  │   Payment      │                │
+│  │   Management   │  │   Management   │  │   Management   │                │
+│  └─────────────────┘  └─────────────────┘  └─────────────────┘                │
+│  ┌─────────────────┐  ┌─────────────────┐  ┌─────────────────┐                │
+│  │   User          │  │   Audit         │  │   Analytics     │                │
+│  │   Management    │  │   Reports       │  │   Dashboard     │                │
+│  └─────────────────┘  └─────────────────┘  └─────────────────┘                │
+└─────────────────────────────────────────────────────────────────────────────────┘
+
+                                        │
+                                        │
+┌─────────────────────────────────────────────────────────────────────────────────┐
+│                              External Services                                 │
+│  ┌─────────────────┐  ┌─────────────────┐  ┌─────────────────┐                │
+│  │   MercadoPago   │  │   Email         │  │   SMS           │                │
+│  │   Payment API   │  │   Service       │  │   Service       │                │
+│  └─────────────────┘  └─────────────────┘  └─────────────────┘                │
+└─────────────────────────────────────────────────────────────────────────────────┘
+
+Flujo de Datos Principal:
+========================
+
+1. Discovery Phase:
+   PWA → Wi-Fi Scan → ECUBridge Device → Handshake → Device Info
+
+2. Authentication Phase:
+   PWA → Device API → Provision Token → Server Validation → JWT Token
+
+3. Operation Phase:
+   PWA → Server API → Credit Reservation → Firmware Download → Device Flash
+
+4. Payment Phase:
+   PWA → MercadoPago → Webhook → Credit Addition → Device Status Update
+
+5. Monitoring Phase:
+   Device → WebSocket → Server → PWA → Real-time Updates
+
+Componentes Clave:
+================
+
+Backend Services:
+- Express.js API Server
+- MongoDB Database
+- Redis Cache
+- WebSocket Server
+- File Storage
+
+Frontend:
+- Vue 3 PWA
+- Pinia State Management
+- Socket.io Client
+- Service Worker
+
+Device:
+- Wi-Fi Access Point
+- Local HTTP API
+- OBD-II Interface
+- Firmware Storage
+- Backup System
+
+External:
+- MercadoPago API
+- Email Service
+- SMS Service
+- CDN
+
+Seguridad:
+==========
+
+- JWT Authentication
+- HTTPS/TLS Encryption
+- Device Provision Tokens
+- Firmware Digital Signatures
+- Audit Logging
+- Rate Limiting
+
+Escalabilidad:
+=============
+
+- Load Balancer
+- Database Clustering
+- Redis Clustering
+- CDN Distribution
+- Microservices Architecture
+- Container Orchestration

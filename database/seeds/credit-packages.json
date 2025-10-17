@@ -1,0 +1,86 @@
+[
+  {
+    "packageId": "pkg_basic_5",
+    "name": "Pack Básico - 5 créditos",
+    "description": "Ideal para operaciones simples y pruebas",
+    "price": 2990,
+    "currency": "ARS",
+    "credits": 5,
+    "active": true,
+    "metadata": {
+      "category": "basic",
+      "features": ["Operaciones básicas", "Soporte técnico"],
+      "discountPercentage": 0
+    }
+  },
+  {
+    "packageId": "pkg_standard_10",
+    "name": "Pack Estándar - 10 créditos",
+    "description": "Para uso regular y operaciones frecuentes",
+    "price": 4990,
+    "currency": "ARS",
+    "credits": 10,
+    "active": true,
+    "metadata": {
+      "category": "standard",
+      "features": ["Operaciones estándar", "Backup automático", "Soporte prioritario"],
+      "discountPercentage": 0
+    }
+  },
+  {
+    "packageId": "pkg_premium_25",
+    "name": "Pack Premium - 25 créditos",
+    "description": "Para talleres y uso intensivo",
+    "price": 11990,
+    "currency": "ARS",
+    "credits": 25,
+    "active": true,
+    "metadata": {
+      "category": "premium",
+      "features": ["Operaciones premium", "Backup automático", "Soporte prioritario", "Analytics avanzados"],
+      "discountPercentage": 0
+    }
+  },
+  {
+    "packageId": "pkg_professional_50",
+    "name": "Pack Profesional - 50 créditos",
+    "description": "Para talleres profesionales y distribuidores",
+    "price": 22990,
+    "currency": "ARS",
+    "credits": 50,
+    "active": true,
+    "metadata": {
+      "category": "professional",
+      "features": ["Operaciones profesionales", "Backup automático", "Soporte 24/7", "Analytics avanzados", "API access"],
+      "discountPercentage": 0
+    }
+  },
+  {
+    "packageId": "pkg_enterprise_100",
+    "name": "Pack Enterprise - 100 créditos",
+    "description": "Para grandes operaciones y empresas",
+    "price": 44990,
+    "currency": "ARS",
+    "credits": 100,
+    "active": true,
+    "metadata": {
+      "category": "enterprise",
+      "features": ["Operaciones enterprise", "Backup automático", "Soporte 24/7", "Analytics avanzados", "API access", "White-label"],
+      "discountPercentage": 0
+    }
+  },
+  {
+    "packageId": "pkg_test_1",
+    "name": "Pack Prueba - 1 crédito",
+    "description": "Para testing y desarrollo",
+    "price": 990,
+    "currency": "ARS",
+    "credits": 1,
+    "active": true,
+    "metadata": {
+      "category": "basic",
+      "features": ["Solo para testing"],
+      "discountPercentage": 0
+    }
+  }
+]

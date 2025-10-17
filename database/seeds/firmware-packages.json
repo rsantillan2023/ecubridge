@@ -1,0 +1,121 @@
+[
+  {
+    "packageId": "remap_sport_v1",
+    "name": "Remap Sport v1.0",
+    "description": "Optimización de motor para rendimiento deportivo - Aumenta potencia y torque",
+    "filePath": "/firmware/remap_sport_v1.bin",
+    "sha256": "a1b2c3d4e5f6789012345678901234567890abcdef1234567890abcdef123456",
+    "costCredits": 5,
+    "supportedGenerations": ["gen2", "gen3"],
+    "supportedModels": ["BMW_E90", "BMW_F30", "BMW_G20"],
+    "active": true,
+    "createdAt": "2025-01-01T00:00:00Z",
+    "createdBy": "admin@ecubridge.com",
+    "metadata": {
+      "version": "1.0.0",
+      "size": 2048576,
+      "compatibility": "BMW 3 Series 2005-2019",
+      "powerGain": "+25HP",
+      "torqueGain": "+40Nm"
+    }
+  },
+  {
+    "packageId": "remap_eco_v1",
+    "name": "Remap Eco v1.0",
+    "description": "Optimización para eficiencia de combustible - Reduce consumo y emisiones",
+    "filePath": "/firmware/remap_eco_v1.bin",
+    "sha256": "b2c3d4e5f6789012345678901234567890abcdef1234567890abcdef1234567",
+    "costCredits": 4,
+    "supportedGenerations": ["gen2", "gen3"],
+    "supportedModels": ["BMW_E90", "BMW_F30", "BMW_G20", "AUDI_A4", "AUDI_A6"],
+    "active": true,
+    "createdAt": "2025-01-01T00:00:00Z",
+    "createdBy": "admin@ecubridge.com",
+    "metadata": {
+      "version": "1.0.0",
+      "size": 1834567,
+      "compatibility": "BMW 3 Series, Audi A4/A6 2005-2019",
+      "fuelSavings": "15%",
+      "emissionReduction": "20%"
+    }
+  },
+  {
+    "packageId": "stage1_performance_v2",
+    "name": "Stage 1 Performance v2.0",
+    "description": "Mejora de rendimiento Stage 1 - Potencia y respuesta mejoradas",
+    "filePath": "/firmware/stage1_performance_v2.bin",
+    "sha256": "c3d4e5f6789012345678901234567890abcdef1234567890abcdef123456789",
+    "costCredits": 8,
+    "supportedGenerations": ["gen3"],
+    "supportedModels": ["BMW_F30", "BMW_G20", "AUDI_A4", "AUDI_A6", "MERCEDES_C200"],
+    "active": true,
+    "createdAt": "2025-01-01T00:00:00Z",
+    "createdBy": "admin@ecubridge.com",
+    "metadata": {
+      "version": "2.0.0",
+      "size": 2567890,
+      "compatibility": "BMW 3 Series, Audi A4/A6, Mercedes C-Class 2012-2020",
+      "powerGain": "+35HP",
+      "torqueGain": "+60Nm"
+    }
+  },
+  {
+    "packageId": "stage2_aggressive_v1",
+    "name": "Stage 2 Aggressive v1.0",
+    "description": "Mejora agresiva Stage 2 - Máximo rendimiento con modificaciones",
+    "filePath": "/firmware/stage2_aggressive_v1.bin",
+    "sha256": "d4e5f6789012345678901234567890abcdef1234567890abcdef1234567890",
+    "costCredits": 12,
+    "supportedGenerations": ["gen3"],
+    "supportedModels": ["BMW_F30", "BMW_G20", "AUDI_A4", "AUDI_A6"],
+    "active": true,
+    "createdAt": "2025-01-01T00:00:00Z",
+    "createdBy": "admin@ecubridge.com",
+    "metadata": {
+      "version": "1.0.0",
+      "size": 3124567,
+      "compatibility": "BMW 3 Series, Audi A4/A6 2012-2020 (con modificaciones)",
+      "powerGain": "+50HP",
+      "torqueGain": "+80Nm",
+      "requiresMods": true
+    }
+  },
+  {
+    "packageId": "diagnostic_advanced_v1",
+    "name": "Diagnóstico Avanzado v1.0",
+    "description": "Herramientas de diagnóstico avanzado y lectura de códigos",
+    "filePath": "/firmware/diagnostic_advanced_v1.bin",
+    "sha256": "e5f6789012345678901234567890abcdef1234567890abcdef12345678901",
+    "costCredits": 3,
+    "supportedGenerations": ["gen2", "gen3"],
+    "supportedModels": ["BMW_E90", "BMW_F30", "BMW_G20", "AUDI_A4", "AUDI_A6", "MERCEDES_C200"],
+    "active": true,
+    "createdAt": "2025-01-01T00:00:00Z",
+    "createdBy": "admin@ecubridge.com",
+    "metadata": {
+      "version": "1.0.0",
+      "size": 1024567,
+      "compatibility": "Múltiples marcas y modelos 2005-2020",
+      "features": ["Códigos de error", "Datos en tiempo real", "Historial de fallas"]
+    }
+  },
+  {
+    "packageId": "emission_fix_v1",
+    "name": "Emission Fix v1.0",
+    "description": "Corrección de problemas de emisiones y DPF",
+    "filePath": "/firmware/emission_fix_v1.bin",
+    "sha256": "f6789012345678901234567890abcdef1234567890abcdef1234567890123",
+    "costCredits": 6,
+    "supportedGenerations": ["gen2", "gen3"],
+    "supportedModels": ["BMW_E90", "BMW_F30", "AUDI_A4", "AUDI_A6", "VW_GOLF", "VW_PASSAT"],
+    "active": true,
+    "createdAt": "2025-01-01T00:00:00Z",
+    "createdBy": "admin@ecubridge.com",
+    "metadata": {
+      "version": "1.0.0",
+      "size": 1456789,
+      "compatibility": "BMW, Audi, VW 2005-2020",
+      "fixes": ["DPF regeneration", "EGR optimization", "AdBlue issues"]
+    }
+  }
+]

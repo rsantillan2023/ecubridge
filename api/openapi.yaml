@@ -1,0 +1,1016 @@
+openapi: 3.0.3
+info:
+  title: ECUBridge API
+  description: API completa para el sistema ECUBridge - Dispositivo hardware + PWA + Backend
+  version: 1.0.0
+  contact:
+    name: ECUBridge Team
+    email: support@ecubridge.com
+  license:
+    name: Proprietary
+    url: https://ecubridge.com/license
+
+servers:
+  - url: https://api.ecubridge.com/v1
+    description: Production server
+  - url: https://staging-api.ecubridge.com/v1
+    description: Staging server
+  - url: http://localhost:3000/api
+    description: Development server
+
+tags:
+  - name: devices
+    description: Device management and discovery
+  - name: catalog
+    description: Firmware packages and credit packages
+  - name: payments
+    description: Payment processing with MercadoPago
+  - name: operations
+    description: Firmware operations and job management
+  - name: admin
+    description: Administrative functions
+  - name: auth
+    description: Authentication and authorization
+
+paths:
+  # Device Management
+  /devices/{deviceId}:
+    get:
+      tags:
+        - devices
+      summary: Get device information
+      description: Retrieve device metadata, credits, and status by deviceId
+      operationId: getDevice
+      parameters:
+        - name: deviceId
+          in: path
+          required: true
+          description: Unique device identifier
+          schema:
+            type: string
+            pattern: '^ECUBRIDGE-\d{4}$'
+            example: 'ECUBRIDGE-0001'
+      responses:
+        '200':
+          description: Device information retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Device'
+        '404':
+          description: Device not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  # Catalog Management
+  /catalog:
+    get:
+      tags:
+        - catalog
+      summary: Get firmware packages catalog
+      description: Retrieve available firmware packages filtered by generation and model
+      operationId: getCatalog
+      parameters:
+        - name: generation
+          in: query
+          description: ECU generation filter
+          schema:
+            type: string
+            enum: [gen2, gen3]
+        - name: model
+          in: query
+          description: Vehicle model filter
+          schema:
+            type: string
+            example: 'BMW_E90'
+        - name: active
+          in: query
+          description: Filter by active status
+          schema:
+            type: boolean
+            default: true
+      responses:
+        '200':
+          description: Catalog retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  packages:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/FirmwarePackage'
+        '400':
+          description: Invalid query parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /credit-packages:
+    get:
+      tags:
+        - catalog
+      summary: Get credit packages
+      description: Retrieve available credit packages for purchase
+      operationId: getCreditPackages
+      responses:
+        '200':
+          description: Credit packages retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  packages:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/CreditPackage'
+
+  # Payment Management
+  /payments/create:
+    post:
+      tags:
+        - payments
+      summary: Create payment
+      description: Create a new payment and generate MercadoPago preference
+      operationId: createPayment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - deviceId
+                - packageId
+              properties:
+                deviceId:
+                  type: string
+                  pattern: '^ECUBRIDGE-\d{4}$'
+                  example: 'ECUBRIDGE-0001'
+                packageId:
+                  type: string
+                  example: 'pkg_basic_10'
+      responses:
+        '201':
+          description: Payment created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentResponse'
+        '400':
+          description: Invalid request data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Device or package not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /payments/webhook:
+    post:
+      tags:
+        - payments
+      summary: MercadoPago webhook
+      description: Handle MercadoPago payment notifications with idempotency
+      operationId: handlePaymentWebhook
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MercadoPagoWebhook'
+      responses:
+        '200':
+          description: Webhook processed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: 'processed'
+        '400':
+          description: Invalid webhook data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  # Operations Management
+  /operations/start:
+    post:
+      tags:
+        - operations
+      summary: Start operation
+      description: Start a new firmware operation and reserve credits
+      operationId: startOperation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - deviceId
+                - type
+              properties:
+                deviceId:
+                  type: string
+                  pattern: '^ECUBRIDGE-\d{4}$'
+                  example: 'ECUBRIDGE-0001'
+                packageId:
+                  type: string
+                  example: 'remap_sport_v1'
+                type:
+                  type: string
+                  enum: [flash, backup, verify]
+                  example: 'flash'
+                operatorName:
+                  type: string
+                  example: 'Taller A'
+      responses:
+        '201':
+          description: Operation started successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OperationResponse'
+        '400':
+          description: Invalid operation data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '402':
+          description: Insufficient credits
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /operations/{jobId}/status:
+    get:
+      tags:
+        - operations
+      summary: Get operation status
+      description: Retrieve the current status of an operation
+      operationId: getOperationStatus
+      parameters:
+        - name: jobId
+          in: path
+          required: true
+          description: Unique job identifier
+          schema:
+            type: string
+            example: 'job-0001'
+      responses:
+        '200':
+          description: Operation status retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OperationStatus'
+        '404':
+          description: Operation not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /operations/{jobId}/result:
+    post:
+      tags:
+        - operations
+      summary: Report operation result
+      description: Report the final result of an operation
+      operationId: reportOperationResult
+      parameters:
+        - name: jobId
+          in: path
+          required: true
+          description: Unique job identifier
+          schema:
+            type: string
+            example: 'job-0001'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - result
+              properties:
+                result:
+                  type: string
+                  enum: [success, failed]
+                  example: 'success'
+                logs:
+                  type: string
+                  example: 'Operation completed successfully'
+                backupSha:
+                  type: string
+                  example: 'backup_sha256_hash'
+                flashedSha:
+                  type: string
+                  example: 'flashed_sha256_hash'
+      responses:
+        '200':
+          description: Operation result reported successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: 'completed'
+        '400':
+          description: Invalid result data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  # Admin Management
+  /admin/login:
+    post:
+      tags:
+        - auth
+      summary: Admin login
+      description: Authenticate administrator and return JWT token
+      operationId: adminLogin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+                - password
+              properties:
+                email:
+                  type: string
+                  format: email
+                  example: 'admin@company.com'
+                password:
+                  type: string
+                  format: password
+                  example: 'secure_password'
+      responses:
+        '200':
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '401':
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /catalog:
+    post:
+      tags:
+        - admin
+      summary: Upload firmware package
+      description: Upload a new firmware package (Admin only)
+      operationId: uploadFirmwarePackage
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - name
+                - description
+                - costCredits
+                - supportedGenerations
+                - supportedModels
+                - firmwareFile
+              properties:
+                name:
+                  type: string
+                  example: 'Remap Sport v1.0'
+                description:
+                  type: string
+                  example: 'Optimización de motor para rendimiento deportivo'
+                costCredits:
+                  type: integer
+                  example: 5
+                supportedGenerations:
+                  type: array
+                  items:
+                    type: string
+                    enum: [gen2, gen3]
+                  example: ['gen2', 'gen3']
+                supportedModels:
+                  type: array
+                  items:
+                    type: string
+                  example: ['BMW_E90', 'BMW_F30']
+                firmwareFile:
+                  type: string
+                  format: binary
+      responses:
+        '201':
+          description: Firmware package uploaded successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FirmwarePackage'
+        '400':
+          description: Invalid package data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /admin/devices:
+    get:
+      tags:
+        - admin
+      summary: List all devices
+      description: Retrieve list of all devices with pagination (Admin only)
+      operationId: listDevices
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          description: Page number
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          description: Items per page
+          schema:
+            type: integer
+            default: 10
+        - name: status
+          in: query
+          description: Filter by device status
+          schema:
+            type: string
+            enum: [available, en_cliente, maintenance]
+      responses:
+        '200':
+          description: Devices list retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeviceListResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /admin/devices/{deviceId}/credits/adjust:
+    post:
+      tags:
+        - admin
+      summary: Adjust device credits
+      description: Manually adjust device credits (Admin only)
+      operationId: adjustDeviceCredits
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: deviceId
+          in: path
+          required: true
+          description: Device identifier
+          schema:
+            type: string
+            pattern: '^ECUBRIDGE-\d{4}$'
+            example: 'ECUBRIDGE-0001'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - creditsDelta
+                - reason
+              properties:
+                creditsDelta:
+                  type: integer
+                  description: Credits to add (positive) or subtract (negative)
+                  example: 10
+                reason:
+                  type: string
+                  description: Reason for adjustment
+                  example: 'Manual adjustment by support'
+      responses:
+        '200':
+          description: Credits adjusted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  deviceId:
+                    type: string
+                  newBalance:
+                    type: integer
+                  adjustment:
+                    type: integer
+        '400':
+          description: Invalid adjustment data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Device not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    Device:
+      type: object
+      required:
+        - deviceId
+        - serialNumber
+        - status
+        - credits
+        - createdAt
+      properties:
+        deviceId:
+          type: string
+          pattern: '^ECUBRIDGE-\d{4}$'
+          example: 'ECUBRIDGE-0001'
+        serialNumber:
+          type: string
+          example: 'SN0001'
+        productionDate:
+          type: string
+          format: date-time
+          example: '2025-10-01T10:00:00Z'
+        factorySite:
+          type: string
+          example: 'Factory A'
+        manufacturerEmail:
+          type: string
+          format: email
+          example: 'fab@you.com'
+        status:
+          type: string
+          enum: [available, en_cliente, maintenance]
+          example: 'available'
+        credits:
+          type: integer
+          minimum: 0
+          example: 10
+        reservedCredits:
+          type: integer
+          minimum: 0
+          example: 0
+        assignedAt:
+          type: string
+          format: date-time
+          nullable: true
+          example: null
+        createdAt:
+          type: string
+          format: date-time
+          example: '2025-10-01T10:00:00Z'
+        updatedAt:
+          type: string
+          format: date-time
+          example: '2025-10-01T10:00:00Z'
+
+    FirmwarePackage:
+      type: object
+      required:
+        - packageId
+        - name
+        - costCredits
+        - supportedGenerations
+        - active
+        - createdAt
+      properties:
+        packageId:
+          type: string
+          example: 'remap_sport_v1'
+        name:
+          type: string
+          example: 'Remap Sport v1.0'
+        description:
+          type: string
+          example: 'Optimización de motor para rendimiento deportivo'
+        filePath:
+          type: string
+          example: '/firmware/remap_sport_v1.bin'
+        sha256:
+          type: string
+          example: 'abc123def456...'
+        costCredits:
+          type: integer
+          minimum: 1
+          example: 5
+        supportedGenerations:
+          type: array
+          items:
+            type: string
+            enum: [gen2, gen3]
+          example: ['gen2', 'gen3']
+        supportedModels:
+          type: array
+          items:
+            type: string
+          example: ['BMW_E90', 'BMW_F30']
+        active:
+          type: boolean
+          example: true
+        createdAt:
+          type: string
+          format: date-time
+          example: '2025-10-01T10:00:00Z'
+        createdBy:
+          type: string
+          format: email
+          example: 'admin@company.com'
+
+    CreditPackage:
+      type: object
+      required:
+        - packageId
+        - name
+        - price
+        - currency
+        - credits
+        - active
+        - createdAt
+      properties:
+        packageId:
+          type: string
+          example: 'pkg_basic_10'
+        name:
+          type: string
+          example: 'Pack 10 créditos'
+        price:
+          type: integer
+          minimum: 1
+          example: 4990
+        currency:
+          type: string
+          enum: [ARS, USD, EUR]
+          example: 'ARS'
+        credits:
+          type: integer
+          minimum: 1
+          example: 10
+        active:
+          type: boolean
+          example: true
+        createdAt:
+          type: string
+          format: date-time
+          example: '2025-10-01T10:00:00Z'
+
+    Payment:
+      type: object
+      required:
+        - paymentId
+        - deviceId
+        - packageId
+        - price
+        - currency
+        - credits
+        - status
+        - createdAt
+      properties:
+        paymentId:
+          type: string
+          example: 'pay_abc123'
+        preferenceId:
+          type: string
+          example: 'pref_abc'
+        deviceId:
+          type: string
+          pattern: '^ECUBRIDGE-\d{4}$'
+          example: 'ECUBRIDGE-0001'
+        packageId:
+          type: string
+          example: 'pkg_basic_10'
+        price:
+          type: integer
+          example: 4990
+        currency:
+          type: string
+          example: 'ARS'
+        credits:
+          type: integer
+          example: 10
+        status:
+          type: string
+          enum: [pending, confirmed, failed, cancelled]
+          example: 'pending'
+        mpPaymentId:
+          type: string
+          nullable: true
+          example: '123456789'
+        idempotencyKey:
+          type: string
+          example: 'idem_abc123'
+        createdAt:
+          type: string
+          format: date-time
+          example: '2025-10-08T12:00:00Z'
+        confirmedAt:
+          type: string
+          format: date-time
+          nullable: true
+          example: null
+
+    CreditTransaction:
+      type: object
+      required:
+        - transactionId
+        - deviceId
+        - type
+        - creditsDelta
+        - balanceBefore
+        - balanceAfter
+        - reason
+        - createdAt
+      properties:
+        transactionId:
+          type: string
+          example: 'tx_abc123'
+        deviceId:
+          type: string
+          pattern: '^ECUBRIDGE-\d{4}$'
+          example: 'ECUBRIDGE-0001'
+        paymentId:
+          type: string
+          nullable: true
+          example: 'pay_abc123'
+        type:
+          type: string
+          enum: [purchase, charge, refund]
+          example: 'purchase'
+        creditsDelta:
+          type: integer
+          example: 10
+        balanceBefore:
+          type: integer
+          example: 0
+        balanceAfter:
+          type: integer
+          example: 10
+        reason:
+          type: string
+          example: 'Compra Pack 10'
+        createdAt:
+          type: string
+          format: date-time
+          example: '2025-10-08T12:00:00Z'
+
+    Operation:
+      type: object
+      required:
+        - jobId
+        - deviceId
+        - type
+        - status
+        - startedAt
+        - createdAt
+      properties:
+        jobId:
+          type: string
+          example: 'job-0001'
+        deviceId:
+          type: string
+          pattern: '^ECUBRIDGE-\d{4}$'
+          example: 'ECUBRIDGE-0001'
+        packageId:
+          type: string
+          nullable: true
+          example: 'remap_sport_v1'
+        type:
+          type: string
+          enum: [flash, backup, verify]
+          example: 'flash'
+        operatorName:
+          type: string
+          nullable: true
+          example: 'Taller A'
+        startedAt:
+          type: string
+          format: date-time
+          example: '2025-10-08T13:00:00Z'
+        finishedAt:
+          type: string
+          format: date-time
+          nullable: true
+          example: null
+        status:
+          type: string
+          enum: [pending, in_progress, success, failed, cancelled]
+          example: 'in_progress'
+        backupSha:
+          type: string
+          nullable: true
+          example: 'backup_sha256'
+        flashedSha:
+          type: string
+          nullable: true
+          example: 'flashed_sha256'
+        logsPath:
+          type: string
+          nullable: true
+          example: '/logs/job-0001.log'
+        errorMessage:
+          type: string
+          nullable: true
+          example: null
+        createdAt:
+          type: string
+          format: date-time
+          example: '2025-10-08T13:00:00Z'
+
+    MercadoPagoWebhook:
+      type: object
+      required:
+        - id
+        - type
+        - date_created
+      properties:
+        id:
+          type: integer
+          example: 123456789
+        live_mode:
+          type: boolean
+          example: true
+        type:
+          type: string
+          example: 'payment'
+        date_created:
+          type: string
+          format: date-time
+          example: '2025-10-08T12:00:00Z'
+        data:
+          type: object
+          properties:
+            id:
+              type: string
+              example: '123456789'
+
+    PaymentResponse:
+      type: object
+      required:
+        - paymentId
+        - checkoutUrl
+        - preferenceId
+      properties:
+        paymentId:
+          type: string
+          example: 'pay_abc123'
+        checkoutUrl:
+          type: string
+          format: uri
+          example: 'https://www.mercadopago.com.ar/checkout/v1/redirect?pref_id=pref_abc'
+        preferenceId:
+          type: string
+          example: 'pref_abc'
+
+    OperationResponse:
+      type: object
+      required:
+        - jobId
+        - status
+        - reservedCredits
+      properties:
+        jobId:
+          type: string
+          example: 'job-0001'
+        status:
+          type: string
+          example: 'pending'
+        reservedCredits:
+          type: integer
+          example: 5
+
+    OperationStatus:
+      type: object
+      required:
+        - jobId
+        - status
+      properties:
+        jobId:
+          type: string
+          example: 'job-0001'
+        status:
+          type: string
+          enum: [pending, in_progress, success, failed, cancelled]
+          example: 'in_progress'
+        progress:
+          type: integer
+          minimum: 0
+          maximum: 100
+          example: 45
+        message:
+          type: string
+          example: 'Aplicando firmware...'
+
+    LoginResponse:
+      type: object
+      required:
+        - token
+        - expiresIn
+      properties:
+        token:
+          type: string
+          example: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...'
+        expiresIn:
+          type: integer
+          example: 3600
+
+    DeviceListResponse:
+      type: object
+      required:
+        - devices
+        - total
+        - page
+        - limit
+      properties:
+        devices:
+          type: array
+          items:
+            $ref: '#/components/schemas/Device'
+        total:
+          type: integer
+          example: 1
+        page:
+          type: integer
+          example: 1
+        limit:
+          type: integer
+          example: 10
+
+    Error:
+      type: object
+      required:
+        - error
+        - message
+      properties:
+        error:
+          type: string
+          example: 'VALIDATION_ERROR'
+        message:
+          type: string
+          example: 'Invalid device ID format'
+        code:
+          type: integer
+          example: 400
+        details:
+          type: object
+          additionalProperties: true
